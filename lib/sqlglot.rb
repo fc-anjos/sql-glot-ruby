@@ -95,7 +95,7 @@ module Sqlglot
 
     # Return the version of the underlying sql-glot-rust library.
     #
-    # @return [String] e.g. "0.10.0"
+    # @return [String] e.g. "0.10.12"
     def version
       Native.version
     end

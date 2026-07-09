@@ -118,7 +118,7 @@ Sqlglot.generate(ast)
 
 ```ruby
 Sqlglot.version
-# => "0.10.0"
+# => "0.10.12"
 ```
 
 ## Query Metadata Extraction

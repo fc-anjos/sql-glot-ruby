@@ -10,7 +10,7 @@
 require "fileutils"
 
 RUST_REPO  = "https://github.com/protegrity/sql-glot-rust.git"
-RUST_TAG   = "v0.10.0"
+RUST_TAG   = "v0.10.12"
 EXT_DIR    = __dir__
 RUST_DIR   = File.join(EXT_DIR, "sql-glot-rust")
 LIB_DIR    = File.expand_path("../../lib/sqlglot", EXT_DIR)
