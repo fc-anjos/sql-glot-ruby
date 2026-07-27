@@ -11,7 +11,7 @@ namespace :cargo do
     rust_dir = File.join(ext_dir, "sql-glot-rust")
 
     unless Dir.exist?(rust_dir)
-      sh "git clone --depth 1 --branch v0.10.12 " \
+      sh "git clone --depth 1 --branch v0.10.25 " \
          "https://github.com/protegrity/sql-glot-rust.git #{rust_dir}"
     end
 

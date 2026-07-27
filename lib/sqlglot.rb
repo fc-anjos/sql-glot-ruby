@@ -4,6 +4,7 @@ require_relative "sqlglot/version"
 require_relative "sqlglot/error"
 require_relative "sqlglot/dialect"
 require_relative "sqlglot/native"
+require_relative "sqlglot/semantics"
 require_relative "sqlglot/ast_walker"
 require_relative "sqlglot/query"
 
@@ -95,7 +96,7 @@ module Sqlglot
 
     # Return the version of the underlying sql-glot-rust library.
     #
-    # @return [String] e.g. "0.10.12"
+    # @return [String] e.g. "0.10.25"
     def version
       Native.version
     end

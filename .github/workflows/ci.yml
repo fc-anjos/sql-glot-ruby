@@ -8,7 +8,7 @@ on:
 
 env:
   RUST_REPO: https://github.com/protegrity/sql-glot-rust.git
-  RUST_TAG: v0.10.12
+  RUST_TAG: v0.10.25
 
 jobs:
   test:
