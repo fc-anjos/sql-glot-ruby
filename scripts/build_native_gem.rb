@@ -16,6 +16,7 @@
 require "rubygems"
 require "rubygems/package"
 require "fileutils"
+require_relative "../lib/sqlglot/native_library"
 
 platform = ARGV[0]
 abort "Usage: #{$0} PLATFORM\n\nExample: #{$0} arm64-darwin" unless platform
@@ -23,13 +24,12 @@ abort "Usage: #{$0} PLATFORM\n\nExample: #{$0} arm64-darwin" unless platform
 gemspec_path = File.expand_path("../sqlglot.gemspec", __dir__)
 abort "ERROR: gemspec not found at #{gemspec_path}" unless File.exist?(gemspec_path)
 
-# Verify the precompiled library is present
 lib_dir = File.expand_path("../lib/sqlglot", __dir__)
-native_libs = Dir[File.join(lib_dir, "libsqlglot_rust.{so,dylib,dll}")]
+native_library = Sqlglot::NativeLibrary.find(lib_dir)
 
-if native_libs.empty?
+unless native_library
   abort "ERROR: No precompiled library found in #{lib_dir}.\n" \
-        "Expected libsqlglot_rust.so, .dylib, or .dll"
+        "Expected sqlglot_rust with a platform library extension"
 end
 
 # Load the source gemspec and modify it for a native platform gem
@@ -42,12 +42,8 @@ spec.platform = Gem::Platform.new(platform)
 # the precompiled library is already included.
 spec.extensions = []
 
-# Include the precompiled library in the gem's file list
-native_libs.each do |lib_path|
-  relative = lib_path.sub("#{spec.full_gem_path}/", "")
-             .sub(%r{^.*/lib/}, "lib/")
-  spec.files << relative unless spec.files.include?(relative)
-end
+relative_library = native_library.sub(%r{^.*/lib/}, "lib/")
+spec.files << relative_library unless spec.files.include?(relative_library)
 
 # Build the gem
 FileUtils.mkdir_p("pkg")

@@ -40,3 +40,43 @@ jobs:
 
       - name: Run specs
         run: bundle exec rspec
+
+  windows-native-gem:
+    name: Windows native gem
+    runs-on: windows-2022
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Clone sql-glot-rust
+        run: git clone --depth 1 --branch ${{ env.RUST_TAG }} ${{ env.RUST_REPO }} ext/sqlglot_rust/sql-glot-rust
+
+      - name: Build shared library
+        run: cargo build --release --target x86_64-pc-windows-msvc --manifest-path ext/sqlglot_rust/sql-glot-rust/Cargo.toml
+
+      - name: Copy shared library
+        shell: pwsh
+        run: Copy-Item ext/sqlglot_rust/sql-glot-rust/target/x86_64-pc-windows-msvc/release/sqlglot_rust.dll lib/sqlglot/
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+
+      - name: Run specs
+        run: bundle exec rspec
+
+      - name: Build and install native gem
+        shell: pwsh
+        run: |
+          ruby scripts/build_native_gem.rb x64-mingw-ucrt
+          $package = Get-ChildItem pkg/sqlglot-*-x64-mingw-ucrt.gem | Select-Object -First 1
+          gem install $package.FullName --force --no-document
+
+      - name: Smoke test installed gem
+        run: ruby -e 'gem "sqlglot"; require "sqlglot"; abort unless Sqlglot.parse("SELECT 1").key?("Select")'

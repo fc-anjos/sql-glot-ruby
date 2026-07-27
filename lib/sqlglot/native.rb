@@ -2,6 +2,7 @@
 
 require "ffi"
 require "json"
+require_relative "native_library"
 
 module Sqlglot
   # Low-level FFI bindings to libsqlglot_rust.
@@ -31,15 +32,24 @@ module Sqlglot
 
       gem_root = File.expand_path("../..", __dir__)
 
-      candidates = [
-        # 2. Installed location (lib/sqlglot/)
-        File.join(gem_root, "lib", "sqlglot", "lib#{LIB_NAME}.#{SOEXT}"),
-        # 3. Dev build location
-        File.join(gem_root, "ext", "sqlglot_rust", "sql-glot-rust",
-                  "target", "release", "lib#{LIB_NAME}.#{SOEXT}"),
-      ]
+      installed = NativeLibrary.find(
+        File.join(gem_root, "lib", "sqlglot"),
+        extensions: [SOEXT]
+      )
+      return installed if installed
 
-      candidates.each { |path| return path if File.exist?(path) }
+      development = NativeLibrary.find(
+        File.join(
+          gem_root,
+          "ext",
+          "sqlglot_rust",
+          "sql-glot-rust",
+          "target",
+          "release"
+        ),
+        extensions: [SOEXT]
+      )
+      return development if development
 
       # 4. System path fallback (FFI will search LD_LIBRARY_PATH etc.)
       LIB_NAME
@@ -52,7 +62,7 @@ module Sqlglot
             "Could not load libsqlglot_rust. #{e.message}\n\n" \
             "Make sure the Rust library is built. Run:\n" \
             "  rake cargo:build\n\n" \
-            "Or set SQLGLOT_LIB_PATH to the full path of the .so/.dylib file."
+            "Or set SQLGLOT_LIB_PATH to the full path of the native library."
     end
 
     # ── C function declarations ────────────────────────────────────────

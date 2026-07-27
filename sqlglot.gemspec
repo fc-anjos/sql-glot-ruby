@@ -18,6 +18,9 @@ Gem::Specification.new do |spec|
 
   spec.files = Dir.chdir(__dir__) do
     Dir["{lib,ext}/**/*", "Gemfile", "Rakefile", "sqlglot.gemspec"]
+  end.reject do |path|
+    path.start_with?("ext/sqlglot_rust/sql-glot-rust/") ||
+      path.match?(%r{\Alib/sqlglot/(?:lib)?sqlglot_rust\.(?:so|dylib|dll)\z})
   end
 
   spec.require_paths = ["lib"]

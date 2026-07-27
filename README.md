@@ -28,6 +28,7 @@ Then run `bundle install`. Precompiled native gems are published to
 |---|---|
 | Linux (glibc) | x86_64, aarch64 |
 | macOS | x86_64 (Intel), arm64 (Apple Silicon) |
+| Windows (UCRT) | x86_64 |
 
 On these platforms, **no Rust toolchain is needed** -- Bundler automatically
 picks the right precompiled gem.
@@ -53,9 +54,9 @@ bundle install
 rake cargo:build
 ```
 
-`rake cargo:build` clones [sql-glot-rust](https://github.com/protegrity/sql-glot-rust) at a pinned tag, runs `cargo build --release`, and copies the resulting `.so`/`.dylib` into `lib/sqlglot/`. This only needs to be done once (or when upgrading the Rust library version).
+`rake cargo:build` clones [sql-glot-rust](https://github.com/protegrity/sql-glot-rust) at a pinned tag, runs `cargo build --release`, and copies the resulting native library into `lib/sqlglot/`. This only needs to be done once (or when upgrading the Rust library version).
 
-If the `.so` already exists, `extconf.rb` skips the Rust build automatically.
+If the native library already exists, `extconf.rb` skips the Rust build automatically.
 
 ## Usage
 

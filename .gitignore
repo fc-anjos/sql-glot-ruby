@@ -3,3 +3,4 @@ ext/sqlglot_rust/sql-glot-rust/
 
 # Compiled shared library (build artifact)
 lib/sqlglot/libsqlglot_rust.*
+lib/sqlglot/sqlglot_rust.*

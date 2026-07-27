@@ -23,23 +23,28 @@ jobs:
           - platform: x86_64-linux-gnu
             os: ubuntu-latest
             rust_target: x86_64-unknown-linux-gnu
-            lib_ext: so
+            library: libsqlglot_rust.so
 
           - platform: aarch64-linux-gnu
             os: ubuntu-latest
             rust_target: aarch64-unknown-linux-gnu
-            lib_ext: so
+            library: libsqlglot_rust.so
             use_cross: true
 
           - platform: x86_64-darwin
             os: macos-latest
             rust_target: x86_64-apple-darwin
-            lib_ext: dylib
+            library: libsqlglot_rust.dylib
 
           - platform: arm64-darwin
             os: macos-latest
             rust_target: aarch64-apple-darwin
-            lib_ext: dylib
+            library: libsqlglot_rust.dylib
+
+          - platform: x64-mingw-ucrt
+            os: windows-2022
+            rust_target: x86_64-pc-windows-msvc
+            library: sqlglot_rust.dll
 
     steps:
       - uses: actions/checkout@v5
@@ -57,6 +62,7 @@ jobs:
         run: git clone --depth 1 --branch ${{ env.RUST_TAG }} ${{ env.RUST_REPO }} ext/sqlglot_rust/sql-glot-rust
 
       - name: Build shared library
+        shell: bash
         run: |
           MANIFEST=ext/sqlglot_rust/sql-glot-rust/Cargo.toml
           if [ "${{ matrix.use_cross }}" = "true" ]; then
@@ -69,7 +75,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: native-${{ matrix.platform }}
-          path: ext/sqlglot_rust/sql-glot-rust/target/${{ matrix.rust_target }}/release/libsqlglot_rust.${{ matrix.lib_ext }}
+          path: ext/sqlglot_rust/sql-glot-rust/target/${{ matrix.rust_target }}/release/${{ matrix.library }}
           if-no-files-found: error
 
   # ── Job 2: Package platform-specific gems ────────────────────────────
@@ -82,13 +88,15 @@ jobs:
       matrix:
         include:
           - platform: x86_64-linux-gnu
-            lib_ext: so
+            library: libsqlglot_rust.so
           - platform: aarch64-linux-gnu
-            lib_ext: so
+            library: libsqlglot_rust.so
           - platform: x86_64-darwin
-            lib_ext: dylib
+            library: libsqlglot_rust.dylib
           - platform: arm64-darwin
-            lib_ext: dylib
+            library: libsqlglot_rust.dylib
+          - platform: x64-mingw-ucrt
+            library: sqlglot_rust.dll
 
     steps:
       - uses: actions/checkout@v5
@@ -104,7 +112,7 @@ jobs:
           path: lib/sqlglot/
 
       - name: Verify library exists
-        run: ls -lh lib/sqlglot/libsqlglot_rust.${{ matrix.lib_ext }}
+        run: test -f lib/sqlglot/${{ matrix.library }}
 
       - name: Build platform gem
         run: ruby scripts/build_native_gem.rb ${{ matrix.platform }}

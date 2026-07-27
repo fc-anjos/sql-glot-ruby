@@ -8,6 +8,7 @@
 #   - cargo / rustc (Rust toolchain, 1.85+)
 
 require "fileutils"
+require_relative "../../lib/sqlglot/native_library"
 
 RUST_REPO  = "https://github.com/protegrity/sql-glot-rust.git"
 RUST_TAG   = "v0.10.12"
@@ -17,10 +18,10 @@ LIB_DIR    = File.expand_path("../../lib/sqlglot", EXT_DIR)
 
 # ── Skip build if the shared library already exists ────────────────────
 
-so_already_built = Dir[File.join(LIB_DIR, "libsqlglot_rust.{so,dylib,dll}")].any?
+native_library = Sqlglot::NativeLibrary.find(LIB_DIR)
 
-if so_already_built
-  puts "libsqlglot_rust already exists in #{LIB_DIR}, skipping Rust build."
+if native_library
+  puts "#{File.basename(native_library)} already exists in #{LIB_DIR}, skipping Rust build."
   File.write(File.join(EXT_DIR, "Makefile"), "all:\ninstall:\nclean:\n")
   exit 0
 end
@@ -28,7 +29,7 @@ end
 # ── Pre-flight checks ─────────────────────────────────────────────────
 
 def command_exists?(cmd)
-  system("command -v #{cmd} > /dev/null 2>&1")
+  system(cmd, "--version", out: File::NULL, err: File::NULL)
 end
 
 unless command_exists?("cargo")
@@ -64,16 +65,15 @@ abort "ERROR: cargo build failed" unless ok
 
 release_dir = File.join(RUST_DIR, "target", "release")
 
-so_glob = File.join(release_dir, "libsqlglot_rust.{so,dylib,dll}")
-so_file = Dir[so_glob].first
+native_library = Sqlglot::NativeLibrary.find(release_dir)
 
-if so_file
+if native_library
   FileUtils.mkdir_p(LIB_DIR)
-  FileUtils.cp(so_file, LIB_DIR, verbose: true)
-  puts "Installed #{File.basename(so_file)} into #{LIB_DIR}"
+  FileUtils.cp(native_library, LIB_DIR, verbose: true)
+  puts "Installed #{File.basename(native_library)} into #{LIB_DIR}"
 else
   abort "ERROR: shared library not found in #{release_dir}. " \
-        "Expected libsqlglot_rust.so, .dylib, or .dll"
+        "Expected sqlglot_rust with a platform library extension"
 end
 
 # ── Write a dummy Makefile (required by rubygems extension protocol) ──

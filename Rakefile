@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "rspec/core/rake_task"
+require_relative "lib/sqlglot/native_library"
 
 RSpec::Core::RakeTask.new(:spec)
 
@@ -20,9 +21,9 @@ namespace :cargo do
     lib_dir = File.expand_path("lib/sqlglot", __dir__)
     release_dir = File.join(rust_dir, "target", "release")
 
-    so_file = Dir[File.join(release_dir, "libsqlglot_rust.{so,dylib,dll}")].first
-    if so_file
-      cp so_file, lib_dir, verbose: true
+    native_library = Sqlglot::NativeLibrary.find(release_dir)
+    if native_library
+      cp native_library, lib_dir, verbose: true
     else
       abort "ERROR: shared library not found in #{release_dir}"
     end
