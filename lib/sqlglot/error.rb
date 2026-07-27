@@ -15,4 +15,7 @@ module Sqlglot
 
   # Raised when SQL generation from an AST fails.
   class GenerateError < Error; end
+
+  # Raised when schema-aware semantic analysis fails.
+  class SemanticError < Error; end
 end

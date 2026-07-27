@@ -69,6 +69,18 @@ module Sqlglot
     # const char *sqlglot_version(void);
     attach_function :sqlglot_version, [], :string
 
+    # char *sqlglot_qualify_columns(
+    #   const char *ast_json,
+    #   const char *schema_json,
+    #   const char *dialect
+    # );
+    attach_function :sqlglot_qualify_columns,
+                    [:string, :string, :string],
+                    :pointer
+
+    # char *sqlglot_build_scope(const char *ast_json);
+    attach_function :sqlglot_build_scope, [:string], :pointer
+
     # void sqlglot_free(char *ptr);
     attach_function :sqlglot_free, [:pointer], :void
 
@@ -126,6 +138,26 @@ module Sqlglot
       read_and_free(ptr,
                     error_class: GenerateError,
                     message: "Failed to generate SQL from AST")
+    end
+
+    # Qualify a JSON AST using a JSON schema mapping.
+    #
+    # @return [String] qualified statement JSON
+    def self.qualify_columns(ast_json, schema_json, dialect)
+      ptr = sqlglot_qualify_columns(ast_json, schema_json, dialect)
+      read_and_free(ptr,
+                    error_class: SemanticError,
+                    message: "Failed to qualify SQLGlot columns")
+    end
+
+    # Build a scope tree from a JSON AST.
+    #
+    # @return [String] scope JSON
+    def self.build_scope(ast_json)
+      ptr = sqlglot_build_scope(ast_json)
+      read_and_free(ptr,
+                    error_class: SemanticError,
+                    message: "Failed to build SQLGlot scope")
     end
 
     # Return the library version string.
